@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}Обзор бизнеса{% endblock %}{% block content %}
+<form class="filters"><label>С даты<input type="date" name="start" value="{{start}}"></label><label>По дату<input type="date" name="end" value="{{end}}"></label><button>Применить период</button><a class="reset" href="/">Сбросить</a></form>
+<section class="kpis">
+<div class="kpi"><span>Выручка</span><strong>{{ "{:,.0f}".format(report.revenue).replace(",", " ") }} ₽</strong><small>Сумма продаж за период</small></div>
+<div class="kpi"><span>Валовая прибыль*</span><strong class="{{'positive' if report.profit>=0 else 'negative'}}">{{ "{:,.0f}".format(report.profit).replace(",", " ") }} ₽</strong><small>После себестоимости и расходов</small></div>
+<div class="kpi"><span>Маржинальность</span><strong>{{ "%.1f"|format(report.margin) }}%</strong><small>Прибыль / выручка</small></div>
+<div class="kpi"><span>Стоимость остатков</span><strong>{{ "{:,.0f}".format(report.inventory_value).replace(",", " ") }} ₽</strong><small>Текущая оценка FIFO</small></div>
+</section>
+<div class="grid two"><section class="panel"><div class="panel-head"><h2>Прибыль по товарам</h2><span>₽</span></div>
+<table><tr><th>Товар</th><th>Выручка</th><th>Расходы</th><th>Прибыль</th><th>Маржа</th></tr>
+{% for x in report.by_product %}<tr><td><b>{{x.name}}</b></td><td>{{"%.0f"|format(x.revenue)}}</td><td>{{"%.0f"|format(x.cogs+x.expenses)}}</td><td class="{{'positive' if x.profit>=0 else 'negative'}}">{{"%.0f"|format(x.profit)}}</td><td>{{"%.1f"|format(x.margin)}}%</td></tr>{% endfor %}</table></section>
+<section class="panel"><div class="panel-head"><h2>Результат по площадкам</h2><span>Ozon / WB</span></div>
+{% for x in report.by_market %}<div class="market-row"><div><b>{{x.name}}</b><small>Выручка {{ "%.0f"|format(x.revenue) }} ₽</small></div><div class="right"><b>{{"%.0f"|format(x.profit)}} ₽</b><small>Расходы {{ "%.0f"|format(x.expenses) }} ₽</small></div></div>{% endfor %}
+<div class="note">Расходы включают комиссию, логистику и рекламу.</div></section></div>
+<div class="grid two"><section class="panel"><div class="panel-head"><h2>Товарные остатки</h2><span>после всех продаж</span></div>
+<table><tr><th>Товар</th><th>Остаток</th><th>Стоимость</th></tr>{% for x in report.inventory %}<tr><td>{{x.product}}</td><td>{{x.quantity}} шт.</td><td><b>{{"%.0f"|format(x.value)}} ₽</b></td></tr>{% endfor %}</table></section>
+<section class="panel"><div class="panel-head"><h2>Структура финансового результата</h2><span>за выбранный период</span></div>
+<div class="waterfall"><div><span>Выручка</span><b>{{"%.0f"|format(report.revenue)}} ₽</b></div><div><span>Себестоимость FIFO</span><b>−{{"%.0f"|format(report.cogs)}} ₽</b></div><div><span>Операционные расходы</span><b>−{{"%.0f"|format(report.expenses_total)}} ₽</b></div><div class="total"><span>Прибыль</span><b>{{"%.0f"|format(report.profit)}} ₽</b></div></div></section></div>
+<section class="panel"><div class="panel-head"><h2>Последние продажи</h2><a href="/fifo">Раскрыть FIFO-калькуляцию →</a></div>
+<table><tr><th>Дата</th><th>Площадка</th><th>Товар</th><th>Кол-во</th><th>Выручка</th><th>Себестоимость</th></tr>
+{% for x in report.fifo|reverse %}<tr><td>{{x.date}}</td><td>{{x.marketplace}}</td><td>{{x.product}}</td><td>{{x.quantity}}</td><td>{{"%.0f"|format(x.revenue)}} ₽</td><td>{{"%.0f"|format(x.cogs)}} ₽</td></tr>{% endfor %}</table>
+<p class="footnote">* Упрощённая прибыль до налогов и общехозяйственных расходов. Данные примера датированы декабрём 2026 года.</p></section>
+{% endblock %}

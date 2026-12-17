@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Расчёт себестоимости FIFO{% endblock %}{% block content %}
+<section class="panel"><p class="muted">Каждая продажа последовательно списывает остаток из самой ранней доступной партии закупки. Клик по строке не требуется — детализация партий показана ниже.</p>
+<table><tr><th>Дата продажи</th><th>Площадка</th><th>Товар</th><th>Кол-во</th><th>Выручка</th><th>Себестоимость</th><th>Валовая прибыль</th></tr>
+{% for x in rows %}<tr><td>{{x.date}}</td><td>{{x.marketplace}}</td><td>{{x.product}}</td><td>{{x.quantity}}</td><td>{{"%.0f"|format(x.revenue)}} ₽</td><td>{{"%.0f"|format(x.cogs)}} ₽</td><td class="positive">{{"%.0f"|format(x.revenue-x.cogs)}} ₽</td></tr>
+<tr class="detail"><td colspan="7"><b>Партии списания:</b> {% for lot in x.lots %}{{lot.qty}} шт. × {{lot.unit_cost|int}} ₽ (поступление {{lot.receipt_date}}){% if not loop.last %}; {% endif %}{% endfor %}</td></tr>{% endfor %}</table>
+</section>{% endblock %}
